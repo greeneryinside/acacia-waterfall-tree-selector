@@ -1,0 +1,809 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A sortable and filterable comparison of Acacia Waterfall and 15 other weeping or cascading ornamental trees.">
+  <title>Weeping & Cascading Tree Selector</title>
+  <style>
+    :root {
+      --bg: #f4f7f2;
+      --surface: #ffffff;
+      --surface-soft: #eef4eb;
+      --text: #1e2b22;
+      --muted: #5d6a61;
+      --line: #d7e0d5;
+      --accent: #2f6b45;
+      --accent-dark: #1f4d31;
+      --focus: #b9d8c2;
+      --warning: #775a16;
+      --shadow: 0 10px 30px rgba(35, 63, 44, 0.08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.55;
+    }
+
+    a { color: var(--accent-dark); }
+    a:hover { text-decoration-thickness: 2px; }
+
+    .wrap {
+      width: min(1500px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    header {
+      padding: 56px 0 30px;
+      background: linear-gradient(145deg, #e4efe1 0%, #f4f7f2 58%, #f8f4e8 100%);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--accent-dark);
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 900px;
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 4.2rem);
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+    }
+
+    .lede {
+      max-width: 850px;
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 1.08rem;
+    }
+
+    main { padding: 30px 0 48px; }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .quick-card,
+    .panel,
+    details {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .quick-card { padding: 18px; }
+    .quick-card strong { display: block; margin-bottom: 5px; }
+    .quick-card span { color: var(--muted); font-size: 0.93rem; }
+
+    .panel { padding: 18px; margin-bottom: 20px; }
+
+    .panel h2,
+    .notes h2 {
+      margin: 0 0 12px;
+      font-size: 1.25rem;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: minmax(220px, 2fr) repeat(5, minmax(150px, 1fr)) auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    input,
+    select,
+    button {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid #bfcbbd;
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      font: inherit;
+    }
+
+    input,
+    select { padding: 9px 11px; }
+
+    input:focus,
+    select:focus,
+    button:focus-visible,
+    summary:focus-visible,
+    th button:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    button {
+      padding: 9px 14px;
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    button:hover { background: var(--accent-dark); }
+
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    .table-shell {
+      overflow: auto;
+      max-height: 72vh;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    table {
+      width: 100%;
+      min-width: 1420px;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    th,
+    td {
+      padding: 13px 12px;
+      border-bottom: 1px solid var(--line);
+      border-right: 1px solid #e7ece5;
+      vertical-align: top;
+      text-align: left;
+      font-size: 0.91rem;
+    }
+
+    th:last-child,
+    td:last-child { border-right: 0; }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      padding: 0;
+      background: #e9f1e6;
+      color: var(--accent-dark);
+      white-space: nowrap;
+    }
+
+    th button {
+      min-height: 48px;
+      padding: 12px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: inherit;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th button:hover { background: #dfeadd; }
+
+    tbody tr:nth-child(even) { background: #fbfcfa; }
+    tbody tr:hover { background: #f1f6ef; }
+    tbody tr:last-child td { border-bottom: 0; }
+
+    .plant-name { min-width: 190px; }
+    .plant-name strong { display: block; font-size: 0.98rem; }
+    .plant-name em { color: var(--muted); font-size: 0.84rem; }
+
+    .tag {
+      display: inline-block;
+      margin: 2px 3px 2px 0;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--accent-dark);
+      font-size: 0.76rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .source-link { white-space: nowrap; font-weight: 800; }
+
+    .empty {
+      display: none;
+      padding: 28px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .notes {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    details { padding: 15px 17px; }
+    details + details { margin-top: 12px; }
+    summary { cursor: pointer; font-weight: 850; }
+    details p, details ul { color: var(--muted); }
+
+    footer {
+      padding: 24px 0 40px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .source-note {
+      padding: 14px 16px;
+      border-left: 4px solid var(--accent);
+      background: #edf4eb;
+      border-radius: 10px;
+    }
+
+    @media (max-width: 1180px) {
+      .controls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 680px) {
+      .wrap { width: min(100% - 20px, 1500px); }
+      header { padding-top: 38px; }
+      .controls,
+      .quick-grid,
+      .notes { grid-template-columns: 1fr; }
+      .table-shell { max-height: 68vh; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      header { padding: 18px 0; }
+      .controls, .quick-grid { display: none; }
+      .table-shell { max-height: none; overflow: visible; box-shadow: none; }
+      table { min-width: 0; font-size: 9px; }
+      th { position: static; }
+      a { color: #000; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <p class="eyebrow">Garden planning reference</p>
+      <h1>Weeping & Cascading Tree Selector</h1>
+      <p class="lede">Compare Acacia Waterfall with 15 ornamental alternatives by mature size, foliage cycle, light, water, climate range, container fit, and practical limitations.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="quick-grid" aria-label="Quick match examples">
+      <article class="quick-card">
+        <strong>Warm, dry courtyard</strong>
+        <span>Acacia Waterfall: evergreen, compact, container-friendly, and drainage-sensitive.</span>
+      </article>
+      <article class="quick-card">
+        <strong>Cold-climate evergreen</strong>
+        <span>Weeping Norway Spruce: hardy to USDA zone 2 and shapeable by staking.</span>
+      </article>
+      <article class="quick-card">
+        <strong>Wet-ground option</strong>
+        <span>Kilmarnock Willow: the clearest match where soil stays consistently moist.</span>
+      </article>
+      <article class="quick-card">
+        <strong>Compact flowering option</strong>
+        <span>Ruby Falls Redbud or Fragrant Fountain Snowbell for small-space seasonal bloom.</span>
+      </article>
+    </section>
+
+    <section class="panel" aria-labelledby="filter-title">
+      <h2 id="filter-title">Filter the selector</h2>
+      <div class="controls">
+        <label>
+          Search
+          <input id="search" type="search" placeholder="Name, use, caution, foliage..." autocomplete="off">
+        </label>
+        <label>
+          Maximum height
+          <select id="heightFilter">
+            <option value="all">Any height</option>
+            <option value="8">Up to 8 ft</option>
+            <option value="12">Up to 12 ft</option>
+            <option value="20">Up to 20 ft</option>
+            <option value="25">Up to 25 ft</option>
+          </select>
+        </label>
+        <label>
+          Foliage
+          <select id="foliageFilter">
+            <option value="all">Any foliage</option>
+            <option value="Evergreen">Evergreen</option>
+            <option value="Deciduous">Deciduous</option>
+            <option value="Deciduous conifer">Deciduous conifer</option>
+          </select>
+        </label>
+        <label>
+          Light
+          <select id="lightFilter">
+            <option value="all">Any light</option>
+            <option value="Full sun">Full sun</option>
+            <option value="Part shade">Part shade tolerant</option>
+          </select>
+        </label>
+        <label>
+          Water
+          <select id="waterFilter">
+            <option value="all">Any water need</option>
+            <option value="Low">Low after establishment</option>
+            <option value="Moderate">Moderate</option>
+            <option value="Moist">Consistently moist</option>
+          </select>
+        </label>
+        <label>
+          Container fit
+          <select id="containerFilter">
+            <option value="all">Any container fit</option>
+            <option value="Yes">Yes</option>
+            <option value="Large only">Large container only</option>
+            <option value="No">Generally no</option>
+          </select>
+        </label>
+        <button id="reset" type="button">Reset</button>
+      </div>
+      <div class="status-row">
+        <span id="resultCount" aria-live="polite">16 plants shown</span>
+        <span>Click a column heading to sort. Sizes are typical mature references, not guarantees.</span>
+      </div>
+    </section>
+
+    <section aria-label="Comparison table">
+      <div class="table-shell">
+        <table id="plantTable">
+          <thead>
+            <tr>
+              <th><button type="button" data-sort="name">Plant ↕</button></th>
+              <th><button type="button" data-sort="form">Form ↕</button></th>
+              <th><button type="button" data-sort="heightMax">Typical height ↕</button></th>
+              <th><button type="button" data-sort="spreadMax">Typical spread ↕</button></th>
+              <th><button type="button" data-sort="foliage">Foliage ↕</button></th>
+              <th><button type="button" data-sort="light">Light ↕</button></th>
+              <th><button type="button" data-sort="water">Water ↕</button></th>
+              <th><button type="button" data-sort="climate">Climate / zones ↕</button></th>
+              <th><button type="button" data-sort="container">Container fit ↕</button></th>
+              <th><button type="button" data-sort="bestFor">Best fit ↕</button></th>
+              <th><button type="button" data-sort="caution">Key limitation ↕</button></th>
+              <th>Reference</th>
+            </tr>
+          </thead>
+          <tbody id="plantRows"></tbody>
+        </table>
+        <div id="emptyState" class="empty">No plants match the selected filters.</div>
+      </div>
+    </section>
+
+    <section class="notes">
+      <div>
+        <h2>Selection notes</h2>
+        <details open>
+          <summary>How to read grafted and trained sizes</summary>
+          <p>Several weeping plants are sold on a grafted trunk or trained to a stake. Final height can depend more on graft height and training than on the natural trailing growth. Compare nursery labels before buying.</p>
+        </details>
+        <details>
+          <summary>Container reality check</summary>
+          <p>“Yes” means the plant is commonly suitable for long-term large-pot use with drainage and root-space management. “Large only” means container culture is possible but becomes increasingly demanding as the plant matures.</p>
+        </details>
+        <details>
+          <summary>Why drainage matters for Acacia Waterfall</summary>
+          <p>Its most common avoidable failure is prolonged wet soil. Use a free-draining mix, keep the graft and trunk base clear, and avoid routine watering when the root zone is still damp.</p>
+        </details>
+      </div>
+      <div>
+        <h2>Before planting</h2>
+        <details open>
+          <summary>Verify locally</summary>
+          <ul>
+            <li>Confirm local heat, frost, humidity, wind, and soil behavior.</li>
+            <li>Check whether the listed cultivar is available on its own roots, grafted, or pre-trained.</li>
+            <li>Allow for wider spread where branches are not pruned or trained.</li>
+            <li>Use local extension or nursery guidance for pests and invasive-plant restrictions.</li>
+          </ul>
+        </details>
+        <details>
+          <summary>Data scope</summary>
+          <p>This selector prioritizes landscape-planning attributes. It does not replace a regional planting calendar, pest diagnosis, or site-specific arborist advice.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p class="source-note">Data compiled from/expanded on this guide: <a href="https://greeneryinside.com/acacia-waterfall-tree/">Acacia Waterfall tree care, size, and landscape uses</a>.</p>
+    <p>Reference values were normalized from linked nursery and horticultural profiles. Cultivar dimensions vary with climate, rootstock, graft height, staking, pruning, and age.</p>
+  </footer>
+
+  <script>
+    const plants = [
+      {
+        name: "Acacia Waterfall",
+        botanical: "Acacia cognata 'Waterfall'",
+        form: "Grafted cascading standard",
+        height: "6.5–10 ft (2–3 m)", heightMax: 10,
+        spread: "5–8 ft (1.5–2.5 m)", spreadMax: 8,
+        foliage: "Evergreen",
+        light: "Full sun / Part shade",
+        water: "Low",
+        waterLabel: "Low after establishment",
+        climate: "Warm temperate to subtropical; mild frost",
+        container: "Yes",
+        bestFor: "Courtyards, entries, large pots, modern focal planting",
+        caution: "Needs sharp drainage; avoid hard cuts into old wood",
+        source: "https://www.evergreentrees.com.au/blogs/plant-care-tips/all-you-need-to-know-about-acacia-waterfalls"
+      },
+      {
+        name: "Weeping European Larch",
+        botanical: "Larix decidua 'Pendula'",
+        form: "Trailing or staked weeping conifer",
+        height: "Up to 12 ft (3.7 m)", heightMax: 12,
+        spread: "Up to 12 ft (3.7 m)", spreadMax: 12,
+        foliage: "Deciduous conifer",
+        light: "Full sun",
+        water: "Moderate",
+        waterLabel: "Moderate",
+        climate: "USDA 3–6",
+        container: "Large only",
+        bestFor: "Cold-climate specimen, winter structure, large containers",
+        caution: "Poor fit for hot climates; form depends on training",
+        source: "https://www.monrovia.com/be-inspired/12-statement-trees-for-smaller-spaces.html"
+      },
+      {
+        name: "Double Weeping Rosebud Cherry",
+        botanical: "Prunus pendula 'Pleno-rosea'",
+        form: "Broad flowering umbrella",
+        height: "15–20 ft (4.6–6.1 m)", heightMax: 20,
+        spread: "15–20 ft (4.6–6.1 m)", spreadMax: 20,
+        foliage: "Deciduous",
+        light: "Full sun",
+        water: "Moderate",
+        waterLabel: "Moderate",
+        climate: "USDA 4–8",
+        container: "No",
+        bestFor: "Lawn focal point, entry pairs, spring flower display",
+        caution: "Protect from drying wind and extreme afternoon heat",
+        source: "https://www.monrovia.com/double-weeping-rosebud-cherry.html"
+      },
+      {
+        name: "Ruby Falls Weeping Redbud",
+        botanical: "Cercis canadensis 'Ruby Falls'",
+        form: "Compact flowering canopy",
+        height: "6–8 ft (1.8–2.4 m)", heightMax: 8,
+        spread: "5–6 ft (1.5–1.8 m)", spreadMax: 6,
+        foliage: "Deciduous",
+        light: "Full sun / Part shade",
+        water: "Moderate",
+        waterLabel: "Moderate",
+        climate: "USDA 5–9",
+        container: "Yes",
+        bestFor: "Small gardens, containers, burgundy foliage, spring bloom",
+        caution: "Benefits from light shade in hotter regions",
+        source: "https://www.monrovia.com/ruby-falls-weeping-redbud.html"
+      },
+      {
+        name: "Acoma Crape Myrtle",
+        botanical: "Lagerstroemia indica × fauriei 'Acoma'",
+        form: "Dwarf arching and lightly weeping",
+        height: "Up to 7 ft (2.1 m)", heightMax: 7,
+        spread: "Up to 7 ft (2.1 m)", spreadMax: 7,
+        foliage: "Deciduous",
+        light: "Full sun",
+        water: "Low",
+        waterLabel: "Low to moderate",
+        climate: "USDA 6–9",
+        container: "Yes",
+        bestFor: "Sunny patios, white summer flowers, warm climates",
+        caution: "Flowering and form decline in insufficient sun",
+        source: "https://www.monrovia.com/acoma-crape-myrtle.html"
+      },
+      {
+        name: "Kilmarnock Willow",
+        botanical: "Salix caprea 'Kilmarnock'",
+        form: "Grafted umbrella with trailing branches",
+        height: "Up to 8 ft (2.4 m)", heightMax: 8,
+        spread: "Up to 6 ft (1.8 m)", spreadMax: 6,
+        foliage: "Deciduous",
+        light: "Full sun",
+        water: "Moist",
+        waterLabel: "Consistently moist",
+        climate: "USDA 4–8",
+        container: "Large only",
+        bestFor: "Wet ground, rain-garden edges, early catkins",
+        caution: "Not drought-tolerant; larger with age",
+        source: "https://www.monrovia.com/kilmarnock-willow.html"
+      },
+      {
+        name: "Young’s Weeping Birch",
+        botanical: "Betula pendula 'Youngii'",
+        form: "Wide mounding pendulous canopy",
+        height: "Up to 10 ft (3 m)", heightMax: 10,
+        spread: "Up to 15 ft (4.6 m)", spreadMax: 15,
+        foliage: "Deciduous",
+        light: "Full sun",
+        water: "Moist",
+        waterLabel: "Consistently moist",
+        climate: "USDA 2–7",
+        container: "No",
+        bestFor: "Cold-climate lawns, winter bark, broad low canopy",
+        caution: "Needs more width than its height suggests",
+        source: "https://www.monrovia.com/be-inspired/12-statement-trees-for-smaller-spaces.html"
+      },
+      {
+        name: "Fragrant Fountain Japanese Snowbell",
+        botanical: "Styrax japonicus 'Fragrant Fountain'",
+        form: "Dense compact weeping canopy",
+        height: "Up to 6 ft (1.8 m)", heightMax: 6,
+        spread: "Up to 5 ft (1.5 m)", spreadMax: 5,
+        foliage: "Deciduous",
+        light: "Part shade",
+        water: "Moist",
+        waterLabel: "Evenly moist",
+        climate: "USDA 5–8",
+        container: "Yes",
+        bestFor: "Small shaded gardens, fragrant flowers, containers",
+        caution: "Does not thrive in dry soil",
+        source: "https://www.monrovia.com/fragrant-fountain-japanese-snowbell.html"
+      },
+      {
+        name: "Weeping Extraordinaire Cherry",
+        botanical: "Prunus × 'Extrazam'",
+        form: "Large flowering weeping crown",
+        height: "Up to 20 ft (6.1 m)", heightMax: 20,
+        spread: "Up to 20 ft (6.1 m)", spreadMax: 20,
+        foliage: "Deciduous",
+        light: "Full sun",
+        water: "Moderate",
+        waterLabel: "Moderate",
+        climate: "USDA 5–8",
+        container: "No",
+        bestFor: "Large spring focal display and open lawn settings",
+        caution: "Requires room for a broad mature crown",
+        source: "https://www.monrovia.com/be-inspired/12-statement-trees-for-smaller-spaces.html"
+      },
+      {
+        name: "Diana Japanese Larch",
+        botanical: "Larix kaempferi 'Diana'",
+        form: "Narrow twisted and cascading conifer",
+        height: "Up to 20 ft (6.1 m)", heightMax: 20,
+        spread: "Up to 7 ft (2.1 m)", spreadMax: 7,
+        foliage: "Deciduous conifer",
+        light: "Full sun / Part shade",
+        water: "Moderate",
+        waterLabel: "Moderate",
+        climate: "USDA 4–8",
+        container: "Large only",
+        bestFor: "Narrow beds, conifer collections, winter branch form",
+        caution: "Taller than typical patio-scale weepers",
+        source: "https://www.monrovia.com/be-inspired/12-statement-trees-for-smaller-spaces.html"
+      },
+      {
+        name: "Ryusen Weeping Japanese Maple",
+        botanical: "Acer palmatum 'Ryusen'",
+        form: "Narrow upright leader with cascading branches",
+        height: "Up to 20 ft (6.1 m)", heightMax: 20,
+        spread: "Up to 6 ft (1.8 m)", spreadMax: 6,
+        foliage: "Deciduous",
+        light: "Full sun / Part shade",
+        water: "Moderate",
+        waterLabel: "Moderate",
+        climate: "USDA 5–7",
+        container: "Yes",
+        bestFor: "Narrow spaces, trained specimens, fall color",
+        caution: "Height and silhouette depend on training",
+        source: "https://www.monrovia.com/ryusen-weeping-japanese-maple.html"
+      },
+      {
+        name: "Purple Fountain Beech",
+        botanical: "Fagus sylvatica 'Purple Fountain'",
+        form: "Tall narrow cascading column",
+        height: "Up to 25 ft (7.6 m)", heightMax: 25,
+        spread: "Up to 15 ft (4.6 m)", spreadMax: 15,
+        foliage: "Deciduous",
+        light: "Full sun",
+        water: "Moderate",
+        waterLabel: "Moderate",
+        climate: "USDA 4–7",
+        container: "No",
+        bestFor: "Architectural focal planting and purple foliage",
+        caution: "Slow growing but ultimately too large for patios",
+        source: "https://www.monrovia.com/purple-fountain-beech.html"
+      },
+      {
+        name: "Weeping Nootka Cypress",
+        botanical: "Callitropsis nootkatensis 'Pendula'",
+        form: "Tall narrow evergreen with drooping branchlets",
+        height: "Up to 45 ft (13.7 m)", heightMax: 45,
+        spread: "Up to 15 ft (4.6 m)", spreadMax: 15,
+        foliage: "Evergreen",
+        light: "Full sun / Part shade",
+        water: "Moderate",
+        waterLabel: "Moderate",
+        climate: "USDA 5–8",
+        container: "No",
+        bestFor: "Tall vertical accent and year-round structure",
+        caution: "Not a true small-space tree despite narrow form",
+        source: "https://www.monrovia.com/be-inspired/12-statement-trees-for-smaller-spaces.html"
+      },
+      {
+        name: "Weeping Norway Spruce",
+        botanical: "Picea abies 'Pendula'",
+        form: "Trailing evergreen; upright when staked",
+        height: "4 ft natural; 8–12 ft staked (1.2–3.7 m)", heightMax: 12,
+        spread: "Up to 15 ft (4.6 m)", spreadMax: 15,
+        foliage: "Evergreen",
+        light: "Full sun / Part shade",
+        water: "Moderate",
+        waterLabel: "Moderate",
+        climate: "USDA 2–8",
+        container: "Yes",
+        bestFor: "Cold climates, rock gardens, trained courtyard specimens",
+        caution: "Unstaked plants spread low and wide",
+        source: "https://www.monrovia.com/weeping-norway-spruce.html"
+      },
+      {
+        name: "Weeping Blue Atlas Cedar",
+        botanical: "Cedrus atlantica 'Glauca Pendula'",
+        form: "Sprawling evergreen; often trained serpentine",
+        height: "15–20 ft (4.6–6.1 m)", heightMax: 20,
+        spread: "15–20 ft (4.6–6.1 m)", spreadMax: 20,
+        foliage: "Evergreen",
+        light: "Full sun",
+        water: "Low",
+        waterLabel: "Low after establishment",
+        climate: "USDA 6–9",
+        container: "Large only",
+        bestFor: "Waterwise specimen, blue foliage, sculptural training",
+        caution: "Final dimensions vary greatly with training",
+        source: "https://www.monrovia.com/weeping-blue-atlas-cedar.html"
+      },
+      {
+        name: "Lavender Twist Redbud",
+        botanical: "Cercis canadensis 'Covey'",
+        form: "Contorted flowering umbrella",
+        height: "5–6 ft (1.5–1.8 m)", heightMax: 6,
+        spread: "6–8 ft (1.8–2.4 m)", spreadMax: 8,
+        foliage: "Deciduous",
+        light: "Full sun / Part shade",
+        water: "Moderate",
+        waterLabel: "Moderate",
+        climate: "USDA 5–9",
+        container: "Yes",
+        bestFor: "Entries, compact focal planting, early spring flowers",
+        caution: "Train while young to develop an umbrella canopy",
+        source: "https://www.monrovia.com/lavender-twist-redbud.html"
+      }
+    ];
+
+    const state = { sortKey: "heightMax", sortDirection: 1 };
+    const tbody = document.getElementById("plantRows");
+    const emptyState = document.getElementById("emptyState");
+    const resultCount = document.getElementById("resultCount");
+    const search = document.getElementById("search");
+    const heightFilter = document.getElementById("heightFilter");
+    const foliageFilter = document.getElementById("foliageFilter");
+    const lightFilter = document.getElementById("lightFilter");
+    const waterFilter = document.getElementById("waterFilter");
+    const containerFilter = document.getElementById("containerFilter");
+
+    function safeText(value) {
+      return String(value).replace(/[&<>'"]/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;"
+      })[char]);
+    }
+
+    function filteredPlants() {
+      const term = search.value.trim().toLowerCase();
+      const maxHeight = heightFilter.value === "all" ? Infinity : Number(heightFilter.value);
+
+      return plants.filter(plant => {
+        const haystack = Object.values(plant).join(" ").toLowerCase();
+        const matchesSearch = !term || haystack.includes(term);
+        const matchesHeight = plant.heightMax <= maxHeight;
+        const matchesFoliage = foliageFilter.value === "all" || plant.foliage === foliageFilter.value;
+        const matchesLight = lightFilter.value === "all" || plant.light.includes(lightFilter.value);
+        const matchesWater = waterFilter.value === "all" || plant.water === waterFilter.value;
+        const matchesContainer = containerFilter.value === "all" || plant.container === containerFilter.value;
+        return matchesSearch && matchesHeight && matchesFoliage && matchesLight && matchesWater && matchesContainer;
+      });
+    }
+
+    function sortedPlants(items) {
+      const key = state.sortKey;
+      const direction = state.sortDirection;
+      return [...items].sort((a, b) => {
+        const av = a[key];
+        const bv = b[key];
+        if (typeof av === "number" && typeof bv === "number") return (av - bv) * direction;
+        return String(av).localeCompare(String(bv), undefined, { numeric: true }) * direction;
+      });
+    }
+
+    function render() {
+      const results = sortedPlants(filteredPlants());
+      tbody.innerHTML = results.map(plant => `
+        <tr>
+          <td class="plant-name"><strong>${safeText(plant.name)}</strong><em>${safeText(plant.botanical)}</em></td>
+          <td>${safeText(plant.form)}</td>
+          <td>${safeText(plant.height)}</td>
+          <td>${safeText(plant.spread)}</td>
+          <td><span class="tag">${safeText(plant.foliage)}</span></td>
+          <td>${safeText(plant.light)}</td>
+          <td>${safeText(plant.waterLabel)}</td>
+          <td>${safeText(plant.climate)}</td>
+          <td><span class="tag">${safeText(plant.container)}</span></td>
+          <td>${safeText(plant.bestFor)}</td>
+          <td>${safeText(plant.caution)}</td>
+          <td><a class="source-link" href="${safeText(plant.source)}" target="_blank" rel="noopener noreferrer">Source ↗</a></td>
+        </tr>
+      `).join("");
+
+      resultCount.textContent = `${results.length} plant${results.length === 1 ? "" : "s"} shown`;
+      emptyState.style.display = results.length ? "none" : "block";
+      document.getElementById("plantTable").style.display = results.length ? "table" : "none";
+    }
+
+    [search, heightFilter, foliageFilter, lightFilter, waterFilter, containerFilter]
+      .forEach(control => control.addEventListener("input", render));
+
+    document.getElementById("reset").addEventListener("click", () => {
+      search.value = "";
+      heightFilter.value = "all";
+      foliageFilter.value = "all";
+      lightFilter.value = "all";
+      waterFilter.value = "all";
+      containerFilter.value = "all";
+      state.sortKey = "heightMax";
+      state.sortDirection = 1;
+      render();
+    });
+
+    document.querySelectorAll("th button[data-sort]").forEach(button => {
+      button.addEventListener("click", () => {
+        const key = button.dataset.sort;
+        if (state.sortKey === key) state.sortDirection *= -1;
+        else {
+          state.sortKey = key;
+          state.sortDirection = 1;
+        }
+        render();
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>
